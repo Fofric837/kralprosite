@@ -36,6 +36,12 @@
   .pop .bt{display:flex;gap:8px;justify-content:center;padding:0 10px 10px}
   .pop button{min-width:70px;padding:3px 10px;background:#ece9d8;border:2px outset #fff;cursor:pointer;font:inherit}
   .pop button:active{border-style:inset}
+  #start{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 40%,#3a1c71,#0b0b2b 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;font-family:Segoe UI,Arial,sans-serif;color:#fff;padding:20px}
+  .st-title{font-size:clamp(34px,8vw,110px);font-weight:900;letter-spacing:.05em;background:linear-gradient(90deg,#ffd200,#ff5e62,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 20px rgba(255,120,80,.5))}
+  .st-sub{margin-top:10px;opacity:.7;font-size:clamp(13px,2vw,22px)}
+  .st-press{margin-top:7vh;font-size:clamp(22px,4.5vw,64px);font-weight:800;animation:stp 1s infinite alternate;border:3px solid #fff;padding:.4em 1em;border-radius:14px;background:rgba(255,255,255,.08)}
+  .st-small{margin-top:16px;opacity:.5;font-size:14px}
+  @keyframes stp{from{transform:scale(1);opacity:.6}to{transform:scale(1.06);opacity:1}}
   #hint{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:100;background:#000;color:#2fff6a;border:1px solid #2fff6a;padding:8px 14px;font-size:14px;display:none;text-align:center}
   #gate{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#ffe14a;color:#000;text-align:center;padding:6px;font:13px Segoe UI,Arial,sans-serif;display:none;cursor:pointer}
 </style>
@@ -45,7 +51,14 @@
 <canvas id="matrix"></canvas>
 <div id="flash"></div>
 
-<div id="cmd">
+<div id="start">
+  <div class="st-title">SUPER BARKIN 3D</div>
+  <div class="st-sub">Ücretsiz • Tarayıcı Oyunu • 2026</div>
+  <div class="st-press">OYNAMAK İÇİN BİR TUŞA BAS</div>
+  <div class="st-small">(ekrana tıklayabilirsin de)</div>
+</div>
+
+<div id="cmd" style="display:none">
   <div id="titlebar"><b>C:\Windows\System32\cmd.exe</b><b>—&nbsp;&nbsp;☐&nbsp;&nbsp;✕</b></div>
   <div id="out"></div>
 </div>
@@ -89,8 +102,18 @@ function isFull(){ return !!(document.fullscreenElement||document.webkitFullscre
 function initAudio(){
   try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); }catch(e){}
 }
-function onGesture(){ goFull(); }
-['click','keydown','touchstart','mousedown'].forEach(ev=>document.addEventListener(ev,()=>{ if(started) { if(!isFull()) goFull(); else initAudio(); } else onGesture(); },true));
+let launched=false;
+function launch(){
+  if(launched) return; launched=true;
+  goFull();                       // kullanıcı hareketi anında tam ekran
+  document.getElementById('start').remove();
+  cmd.style.display='flex';
+  main();
+}
+['click','keydown','touchstart','mousedown'].forEach(ev=>document.addEventListener(ev,()=>{
+  if(!launched){ launch(); return; }
+  if(started){ if(!isFull()) goFull(); else initAudio(); }
+},true));
 document.addEventListener('fullscreenchange',()=>{ if(!isFull() && started){ document.getElementById('gate').style.display='block'; } else document.getElementById('gate').style.display='none'; });
 document.getElementById('gate').addEventListener('click',goFull);
 
@@ -250,7 +273,7 @@ async function main(){
     h.style.display='block';
   },45000);
 }
-window.addEventListener('load',()=>setTimeout(main,300));
+// main() artık başlangıç ekranında tuşa basılınca launch() ile çalışır
 </script>
 </body>
 </html>
