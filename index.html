@@ -161,48 +161,33 @@ function showVolume(){
   document.getElementById('vol').style.display='flex';
   const allow=document.getElementById('vAllow'), btn=document.getElementById('vBtn'), ic=document.getElementById('vIcon'),
         need=document.getElementById('vNeed'), fill=document.getElementById('vFill'), pct=document.getElementById('vPct'), meter=document.getElementById('vMeterBox');
-  let busy=false;
-  allow.addEventListener('click',async()=>{
-    if(busy) return; busy=true; initAudio();
-    let stream;
-    try{
-      stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    }catch(err){
-      busy=false;
-      need.textContent='❌ Mikrofon izni verilmedi (ya da bağlantı güvenli değil). Sesi ölçebilmemiz için izin vermen şart. Adres çubuğundaki kilit simgesinden mikrofona izin ver, sonra tekrar bas.';
-      return;
-    }
-    initAudio();
-    allow.style.display='none'; meter.style.display='flex';
-    const src=audioCtx.createMediaStreamSource(stream);
-    const an=audioCtx.createAnalyser(); an.fftSize=2048; an.smoothingTimeConstant=.4; src.connect(an);
-    const data=new Uint8Array(an.frequencyBinCount);
-    const bin=Math.round(1000/(audioCtx.sampleRate/an.fftSize));
-    const read=()=>{ an.getByteFrequencyData(data); let m=0; for(let i=bin-3;i<=bin+3;i++) m=Math.max(m,data[i]||0); return m; };
-    need.textContent='Ortam ölçülüyor, bir saniye sessiz kal...';
-    await sleep(900);
-    let base=0; for(let i=0;i<10;i++){ base=Math.max(base,read()); await sleep(60); }
-    const target=Math.min(235,Math.max(95,base+30));
-    // gerçek ses testi (1000 Hz) — mikrofonla dinleniyor
+  allow.style.display='none'; meter.style.display='flex';
+  need.innerHTML='📱 Telefonunun <b>ses açma tuşuna</b> basarak sesi <b>sonuna kadar</b> aç. Ses tam açılmadan devam edilemez.';
+  let p=0, done=false;
+  function render(){
+    const r=Math.floor(p);
+    fill.style.width=r+'%'; pct.textContent='%'+r;
+    ic.textContent=r<5?'🔇':r<40?'🔈':r<80?'🔉':'🔊';
+  }
+  window.volBump=n=>{ if(!done){ p=Math.min(100,p+n); render(); } };   // ses tuşu algılanırsa hızlanır
+  // kısık test bipi: ses açıldıkça daha net duyulur
+  toneTimer=setInterval(()=>{
+    if(!audioCtx||audioCtx.state!=='running') return;
     const o=audioCtx.createOscillator(), g=audioCtx.createGain();
-    o.type='sine'; o.frequency.value=1000; g.gain.value=.8; o.connect(g); g.connect(audioCtx.destination); o.start();
-    need.textContent='Ses testi çalıyor. Sesi yükselt! Yeterli seviyeye ulaşınca devam edebilirsin.';
-    let ok=0;
-    toneTimer=setInterval(()=>{
-      const v=read();
-      const p=Math.max(0,Math.min(100,Math.round((v-base)/(target-base)*100)));
-      fill.style.width=p+'%'; pct.textContent='%'+p;
-      ic.textContent=p<5?'🔇':p<40?'🔈':p<80?'🔉':'🔊';
-      ok=(v>=target)?ok+1:0;
-      if(ok>=10){
-        clearInterval(toneTimer); try{o.stop();}catch(e){}
-        stream.getTracks().forEach(t=>t.stop());
-        fill.style.width='100%'; pct.textContent='%100'; ic.textContent='🔊';
-        need.textContent='Ses yeterli ✔ Devam edebilirsin.';
-        btn.disabled=false; btn.classList.add('ready');
-      }
-    },100);
-  });
+    o.type='sine'; o.frequency.value=1000; g.gain.value=.05; o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+.25);
+  },800);
+  const creep=setInterval(()=>{
+    if(done) return;
+    p=Math.min(100,p+1.6); render();
+    if(p>=100){
+      done=true; clearInterval(creep); clearInterval(toneTimer);
+      need.textContent='Ses yeterli ✔ Devam edebilirsin.';
+      btn.disabled=false; btn.classList.add('ready');
+      staticBurst(700);               // onay "cızz"
+    }
+  },200);
+  render();
   btn.addEventListener('click',()=>{ if(!btn.disabled) launch(); });
 }
 function launch(){
@@ -225,6 +210,7 @@ document.getElementById('gate').addEventListener('click',goFull);
 /* ---------- çıkış engelleri (Alt+F4 hariç) ---------- */
 window.addEventListener('keydown',e=>{
   if(e.altKey && (e.key==='F4'||e.code==='F4')) return; // izin ver
+  if((e.key==='AudioVolumeUp'||e.code==='AudioVolumeUp'||e.key==='VolumeUp') && window.volBump) window.volBump(30);
   const id=e.target&&e.target.id;
   if(phase==='volume' && (id==='vAllow'||id==='vBtn')) return; // ses ekranında klavye çalışsın
   e.preventDefault();
@@ -250,6 +236,35 @@ function beep(freq=800,dur=.15,type='square',vol=.4){
   const o=audioCtx.createOscillator(), g=audioCtx.createGain();
   o.type=type; o.frequency.value=freq; g.gain.value=vol; o.connect(g); g.connect(getMaster());
   o.start(); o.stop(audioCtx.currentTime+dur);
+}
+/* ---- cızzz / parazit sesi ---- */
+let noiseBuf=null;
+function getNoise(){
+  if(noiseBuf) return noiseBuf;
+  const len=audioCtx.sampleRate*2; noiseBuf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
+  const d=noiseBuf.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+  return noiseBuf;
+}
+function staticBurst(ms=600){
+  if(!audioCtx||audioCtx.state!=='running') return;
+  const s=audioCtx.createBufferSource(); s.buffer=getNoise();
+  const f=audioCtx.createBiquadFilter(); f.type='highpass'; f.frequency.value=1200;
+  const g=audioCtx.createGain(); g.gain.value=1;
+  s.connect(f); f.connect(g); g.connect(getMaster()); s.start(); s.stop(audioCtx.currentTime+ms/1000);
+}
+let staticOn=false;
+function startStatic(){
+  if(staticOn||!audioCtx||audioCtx.state!=='running') return; staticOn=true;
+  const s=audioCtx.createBufferSource(); s.buffer=getNoise(); s.loop=true;
+  const f=audioCtx.createBiquadFilter(); f.type='highpass'; f.frequency.value=1500;
+  const g=audioCtx.createGain(); g.gain.value=.2;
+  s.connect(f); f.connect(g); g.connect(getMaster()); s.start();
+  setInterval(()=>{                          // rastgele cızırtı patlamaları
+    const t=audioCtx.currentTime, loud=Math.random()<.7;
+    f.frequency.setValueAtTime(800+Math.random()*4000,t);
+    g.gain.cancelScheduledValues(t);
+    g.gain.linearRampToValueAtTime(loud?(.5+Math.random()*.5):.08,t+.03);
+  },110);
 }
 let sirenOn=false;
 function siren(){
@@ -336,6 +351,7 @@ async function main(){
   print('(c) Microsoft Corporation. Tüm hakları saklıdır.\n');
   await typeLine(P,'virus.exe --target Emir',45);
   print('Virüs başlatılıyor...','yel');
+  initAudio(); startStatic();            // cızzzz sesi başlasın
   await sleep(400);
 
   // tam ekran dene
