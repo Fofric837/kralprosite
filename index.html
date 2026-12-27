@@ -52,7 +52,7 @@
 <div id="flash"></div>
 
 <div id="start">
-  <div class="st-title">SUPER BARKIN 3D</div>
+  <div class="st-title">SUPER EMİR 3D</div>
   <div class="st-sub">Ücretsiz • Tarayıcı Oyunu • 2026</div>
   <div class="st-press">OYNAMAK İÇİN BİR TUŞA BAS</div>
   <div class="st-small">(ekrana tıklayabilirsin de)</div>
@@ -82,7 +82,7 @@ async function typeLine(prompt,text,speed=40,cls=''){
   c.remove(); await sleep(150);
 }
 function showCursor(){ if(cur) cur.remove(); cur=document.createElement('span'); cur.className='cursor'; out.appendChild(cur); }
-const P='C:\\Users\\Barkin>';
+const P='C:\\Users\\Emir>';
 
 /* ---------- tam ekran + kilit ---------- */
 async function goFull(){
@@ -142,7 +142,7 @@ function siren(){
 }
 function speak(){
   try{
-    const u=new SpeechSynthesisUtterance('Virüsün hayırlı olsun Barkın'); u.lang='tr-TR'; u.rate=.9; u.pitch=.4;
+    const u=new SpeechSynthesisUtterance('Virüsün hayırlı olsun aptal'); u.lang='tr-TR'; u.rate=.9; u.pitch=.4;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -173,19 +173,19 @@ function startLag(){
 /* ---------- virüs pencereleri ---------- */
 const msgs=[
  ['⚠','UYARI! Bilgisayarınız 37 virüs ile enfekte oldu!'],
- ['☠','Barkın.exe çalışmayı durdurdu.'],
- ['🦠','Trojan:Win32/Barkin.A tespit edildi!'],
+ ['☠','Emir.exe çalışmayı durdurdu.'],
+ ['🦠','Trojan:Win32/Aptal.A tespit edildi!'],
  ['🔥','İşlemci sıcaklığı 112°C! Bilgisayar yanmak üzere!'],
  ['📁','Tüm dosyalar siliniyor... (%'+Math.floor(Math.random()*99)+')'],
  ['📸','Webcam erişimi alındı. Gülümse :)'],
  ['🔒','Dosyaların şifrelendi. 5 adet döner gönder.'],
  ['💀','Sistem32 klasörü silindi.'],
  ['🕵','Tarayıcı geçmişin herkese gönderiliyor...'],
- ['⚠','Windows lisansınız geçersiz! Hemen Barkın\'ı arayın!'],
+ ['⚠','Windows lisansınız geçersiz! Hemen Emir\'i arayın!'],
  ['🧨','RAM %99 dolu. Bilgisayar patlamak üzere.'],
- ['📡','Şifreleriniz Barkın\'a gönderildi.'],
+ ['📡','Şifreleriniz Emir\'e gönderildi.'],
  ['🚨','KRİTİK HATA 0xDEADBEEF'],
- ['🐛','Virüsün hayırlı olsun Barkın :)']
+ ['🐛','Virüsün hayırlı olsun aptal :)']
 ];
 function spawnPopup(){
   const [ic,txt]=msgs[Math.floor(Math.random()*msgs.length)];
@@ -215,7 +215,7 @@ async function main(){
   started=true;
   print('Microsoft Windows [Version 10.0.19045.3693]');
   print('(c) Microsoft Corporation. Tüm hakları saklıdır.\n');
-  await typeLine(P,'virus.exe --target Barkin',45);
+  await typeLine(P,'virus.exe --target Emir',45);
   print('Virüs başlatılıyor...','yel');
   await sleep(400);
 
@@ -234,7 +234,7 @@ async function main(){
   await sleep(1500);                      // 1-2 sn bekle
 
   out.innerHTML='';
-  html('<span class="big">VİRÜSÜN HAYIRLI OLSUN BARKIN</span>');
+  html('<span class="big">VİRÜSÜN HAYIRLI OLSUN APTAL</span>');
   speak(); beep(200,.5,'sawtooth',.08);
   document.getElementById('matrix').classList.add('on');
   document.getElementById('flash').classList.add('on');
@@ -242,7 +242,7 @@ async function main(){
 
   startLag();
   print('');
-  const files=['C:\\Windows\\System32\\kernel32.dll','C:\\Users\\Barkin\\Belgelerim\\odev_final.docx','C:\\Users\\Barkin\\Resimler\\ozel_fotolar.zip','C:\\Program Files\\Valorant\\vgc.exe','C:\\Users\\Barkin\\Masaüstü\\oyunlar','C:\\Windows\\System32\\drivers\\ntfs.sys','C:\\Users\\Barkin\\Indirilenler\\gizli_klasor','C:\\pagefile.sys','C:\\Users\\Barkin\\Steam\\hesap_sifreleri.txt'];
+  const files=['C:\\Windows\\System32\\kernel32.dll','C:\\Users\\Emir\\Belgelerim\\odev_final.docx','C:\\Users\\Emir\\Resimler\\ozel_fotolar.zip','C:\\Program Files\\Valorant\\vgc.exe','C:\\Users\\Emir\\Masaüstü\\oyunlar','C:\\Windows\\System32\\drivers\\ntfs.sys','C:\\Users\\Emir\\Indirilenler\\gizli_klasor','C:\\pagefile.sys','C:\\Users\\Emir\\Steam\\hesap_sifreleri.txt'];
   let n=0;
   const fileTimer=setInterval(()=>{
     print('Siliniyor: '+files[n%files.length]+'  ['+(Math.random()*100).toFixed(0)+'%]','red'); n++; beep(150+Math.random()*100,.04);
